@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+
+{% block title %}Профиль{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4">Профиль пользователя</h2>
+
+    <div class="card shadow p-4 mb-5" style="max-width: 600px;">
+        <p><strong>Имя:</strong> {{ user.first_name }}</p>
+        <p><strong>Фамилия:</strong> {{ user.last_name }}</p>
+        <p><strong>Логин:</strong> {{ user.username }}</p>
+        <p><strong>Email:</strong> {{ user.email }}</p>
+        <p><strong>Роль:</strong> {{ user.role }}</p>
+    </div>
+
+    <h3 class="mb-3">История бронирований</h3>
+
+    {% if bookings %}
+        <div class="list-group">
+
+            {% for b in bookings %}
+            <div class="list-group-item py-3">
+
+                <h5 class="mb-1">
+                    <a class="text-danger" href="{{ url_for('book_show', id=b.book.id) }}">
+                        {{ b.book.title }}
+                    </a>
+                </h5>
+
+                <small>
+                    <strong>Дата начала:</strong> {{ b.start_date }}<br>
+                    <strong>Дата окончания:</strong> {{ b.end_date }}
+                </small>
+
+                <div class="mt-2">
+                    {% if b.status == "pending" %}
+                        <span class="badge bg-warning text-dark">В ожидании</span>
+                    {% elif b.status == "approved" %}
+                        <span class="badge bg-success">Одобрено</span>
+                    {% elif b.status == "rejected" %}
+                        <span class="badge bg-danger">Отклонено</span>
+                    {% elif b.status == "returned" %}
+                        <span class="badge bg-primary">Возвращено</span>
+                    {% else %}
+                        <span class="badge bg-secondary">{{ b.status }}</span>
+                    {% endif %}
+                </div>
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+        <p class="text-muted">У вас пока нет бронирований.</p>
+    {% endif %}
+</div>
+{% endblock %}

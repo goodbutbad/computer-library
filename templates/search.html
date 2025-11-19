@@ -1,0 +1,65 @@
+{% extends "layout.html" %}
+
+{% block title %}Поиск книг{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <h2 class="mb-4" style="color: #666666;">Результаты поиска{% if query %} для "{{ query }}"{% endif %}</h2>
+
+    <!-- Поле поиска -->
+    <form method="GET" action="{{ url_for('search') }}" class="mb-4">
+        <div class="input-group ">
+            <input type="text" class="form-control" placeholder="Поиск по книгам, авторам, жанру или стране" name="q" value="{{ query }}">
+            <button class="btn btn-light bi bi-search" type="submit">
+                <img src="{{ url_for('static', filename='icons/search.svg') }}" alt="search" style="width: 20px; height: 20px;">
+            </button>
+        </div>
+    </form>
+
+    {% if books %}
+    <div class="row g-4">
+
+        {% for book in books %}
+        <a class="col-md-3 col-sm-6" href="{{ url_for('book_show', id=book.id) }}" style="text-decoration: none;">
+            <div class="card bg-white shadow h-100">
+
+                {% if book.cover_image %}
+                <img src="{{ book.cover_image }}" 
+                     class="card-img-top img-fluid"
+                     alt="{{ book.title }}">
+                {% else %}
+                <div class="d-flex align-items-center justify-content-center bg-light"
+                     style="height: 300px;">
+                    <span class="text-muted">Нет обложки</span>
+                </div>
+                {% endif %}
+
+                <div class="card-body d-flex flex-column">
+
+                    <p class="card-text text-truncate mb-2" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #666666;">
+                        {{ book.author }}
+                    </p>
+
+                    <p class="card-text text-truncate mb-2" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #666666;">
+                        <strong>{{ book.title }}</strong>
+                    </p>
+
+                    <p style="color: #666666;">
+                        Доступно: {{ book.available_copies }} / {{ book.total_copies }}
+                    </p>
+
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+
+    </div>
+    {% else %}
+        <p class="text-muted">Ничего не найдено.</p>
+    {% endif %}
+
+</div>
+
+{% endblock %}

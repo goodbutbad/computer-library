@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+
+{% block title %}Доступ запрещён{% endblock %}
+
+{% block content %}
+<div class="container text-center py-5" >
+    <h1 class="display-1 text-danger">403</h1>
+    <h2>Доступ запрещён</h2>
+    <p class="lead">У вас нет прав для просмотра этой страницы.</p>
+    <a href="{{ url_for('home_index') }}" class="btn btn-danger mt-3">Вернуться на главную</a>
+</div>
+{% endblock %}

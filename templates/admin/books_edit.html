@@ -1,0 +1,69 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Редактировать книгу{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Редактировать книгу</h2>
+
+<form action="{{ url_for('admin_books_update', book_id=book.id) }}" method="POST" class="row g-3">
+
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Название</label>
+        <input type="text" name="title" class="form-control" value="{{ book.title }}" required>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Автор</label>
+        <input type="text" name="author" class="form-control" value="{{ book.author }}" required>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <label class="form-label">Тема</label>
+        <input type="text" name="genre" class="form-control" value="{{ book.genre }}">
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <label class="form-label">Год</label>
+        <input type="number" name="year" class="form-control" value="{{ book.year }}">
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <label class="form-label">Страна</label>
+        <input type="text" name="country" class="form-control" value="{{ book.country }}">
+    </div>
+
+    <div class="col-12 mb-3">
+        <label class="form-label">Описание</label>
+        <textarea name="description" class="form-control" rows="4">{{ book.description }}</textarea>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Всего копий</label>
+        <input type="number" name="total_copies" class="form-control" value="{{ book.total_copies }}">
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Доступно копий</label>
+        <input type="number" name="available_copies" class="form-control" value="{{ book.available_copies }}">
+    </div>
+
+    <div class="col-12 mb-3">
+        <label class="form-label">Обложка (URL)</label>
+        <input type="text" name="cover_image" class="form-control" value="{{ book.cover_image }}" placeholder="https://...">
+    </div>
+
+    {% if book.cover_image %}
+    <div class="col-12 mb-3">
+        <label class="form-label">Текущая обложка:</label><br>
+        <img src="{{ book.cover_image }}" width="150" class="img-thumbnail">
+    </div>
+    {% endif %}
+
+    <div class="col-12 mb-3">
+        <button class="btn btn-primary">Сохранить изменения</button>
+        <a href="{{ url_for('books_index') }}" class="btn btn-secondary">Назад</a>
+    </div>
+
+</form>
+
+{% endblock %}

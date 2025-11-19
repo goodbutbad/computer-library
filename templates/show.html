@@ -1,0 +1,159 @@
+{% extends "layout.html" %}
+{% block title %}{{ book.title }}{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+    <div class="row">
+
+        <!-- Картинка -->
+        <div class="col-md-4 text-center">
+            {% if book.cover_image %}
+                <img src="{{ book.cover_image }}"
+                     class="img-fluid rounded shadow-sm mb-3"
+                     style="max-height: 500px; object-fit: contain;"
+                     alt="{{ book.title }}">
+            {% else %}
+                <img src="https://via.placeholder.com/400x500?text=No+Cover"
+                     class="img-fluid rounded shadow-sm mb-3">
+            {% endif %}
+        </div>
+
+        <!-- Информация -->
+        <div class="col-md-8">
+
+            <h2 class="mb-3">{{ book.title }}</h2>
+            <p><strong>Автор:</strong> {{ book.author }}</p>
+
+            {% if book.genre %}
+                <p><strong>Жанр:</strong> {{ book.genre }}</p>
+            {% endif %}
+
+            {% if book.country %}
+                <p><strong>Страна:</strong> {{ book.country }}</p>
+            {% endif %}
+
+            <p><strong>Год:</strong> {{ book.year }}</p>
+
+            <hr>
+
+            <p><strong>Описание:</strong></p>
+            <p>{{ book.description or "Описание отсутствует." }}</p>
+
+            <hr>
+
+            <p>
+                <strong>Доступно:</strong>
+                {{ book.available_copies }} / {{ book.total_copies }}
+            </p>
+
+            <hr>
+
+          {% if not session.get("user_id") %}
+    <p class="text-danger">
+        <a class="text-danger" href="{{ url_for('auth.login') }}">Авторизуйтесь, чтобы забронировать книгу.</a>
+    </p>
+{% else %}
+    {% if booking %}
+        {% if booking.status == "pending" %}
+            <p><strong>Статус:</strong>
+            <span class="badge bg-warning text-dark">В ожидании</span>
+            <form method="POST"
+                  action="{{ url_for('booking_cancel', book_id=book.id) }}"
+                  style="display:inline-block;">
+                <button type="submit" class="btn btn-danger"
+                        onclick="return confirm('Отменить бронирование?')">
+                    Отменить бронирование
+                </button>
+            </form>
+            </p>
+
+        {% elif booking.status == "approved" %}
+            <p><strong>Статус:</strong>
+            <span class="badge bg-success">Одобрено</span>
+            </p>
+
+        {% elif booking.status == "rejected" %}
+       
+            {% if book.available_copies > 0 %}
+                <button class="btn btn-primary mt-3"
+                        data-bs-toggle="modal"
+                        data-bs-target="#bookingModal">
+                    Забронировать книгу
+                </button>
+            {% endif %}
+            </p>
+
+        {% elif booking.status == "returned" %}
+            {% if book.available_copies > 0 %}
+                <button class="btn btn-primary"
+                        data-bs-toggle="modal"
+                        data-bs-target="#bookingModal">
+                    Забронировать книгу
+                </button>
+            {% else %}
+                <p class="text-danger">Нет доступных книг для бронирования.</p>
+            {% endif %}
+
+        {% else %}
+            <p><strong>Статус:</strong>
+            <span class="badge bg-secondary">{{ booking.status }}</span>
+            </p>
+        {% endif %}
+    {% else %}
+        {% if book.available_copies > 0 %}
+            <button class="btn btn-primary"
+                    data-bs-toggle="modal"
+                    data-bs-target="#bookingModal">
+                Забронировать книгу
+            </button>
+        {% else %}
+            <p class="text-danger">Нет доступных книг для бронирования.</p>
+        {% endif %}
+    {% endif %}
+{% endif %}
+
+
+
+            <a href="{{ url_for('home_index') }}" class="btn btn-outline-secondary mt-4">
+                ← Назад
+            </a>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- Модальное окно -->
+<div class="modal fade" id="bookingModal" tabindex="-1">
+  <div class="modal-dialog">
+    <form method="POST"
+          action="{{ url_for('booking_store', book_id=book.id) }}"
+          class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Бронирование</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label">Дата начала:</label>
+          <input type="date" name="start_date" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Дата окончания:</label>
+          <input type="date" name="end_date" class="form-control">
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-primary" type="submit">Отправить заявку</button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+
+{% block title %}Страница не найдена{% endblock %}
+
+{% block content %}
+<div class="container text-center py-5">
+    <h1 class="display-1 text-danger">404</h1>
+    <h2>Страница не найдена</h2>
+    <p class="lead">Извините, такой страницы не существует.</p>
+    <a href="{{ url_for('home_index') }}" class="btn btn-danger mt-3">Вернуться на главную</a>
+</div>
+{% endblock %}

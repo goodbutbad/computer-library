@@ -1,0 +1,102 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Заявки на бронирование{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <h2 class="mb-4">Заявки на бронирование</h2>
+
+    <table class="table table-striped table-bordered align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Книга</th>
+                <th>Пользователь</th>
+                <th>Статус</th>
+                <th>Дата начала</th>
+                <th>Дата окончания</th>
+                <th style="width:180px;">Действия</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for b in bookings %}
+            <tr>
+                <td>{{ b.id }}</td>
+                <td>{{ b.book.title }}</td>
+                <td>{{ b.user.first_name }}</td>
+
+                <td>
+                    {% if b.status == "pending" %}
+                        <span class="badge bg-warning text-dark">В ожидании</span>
+                    {% elif b.status == "approved" %}
+                        <span class="badge bg-success">Одобрено</span>
+                    {% elif b.status == "rejected" %}
+                        <span class="badge bg-danger">Отклонено</span>
+                    {% elif b.status == "returned" %}
+                        <span class="badge bg-primary">Возвращена</span>
+                    {% endif %}
+                </td>
+
+                <td>{{ b.start_date }}</td>
+                <td>{{ b.end_date }}</td>
+
+                <td>
+                    {% if b.status == "pending" %}
+                        <form method="POST" action="{{ url_for('booking_approve', booking_id=b.id) }}" style="display:inline-block;">
+                            <button class="btn btn-success btn-sm">Одобрить</button>
+                        </form>
+
+                        <form method="POST" action="{{ url_for('booking_reject', booking_id=b.id) }}" style="display:inline-block;">
+                            <button class="btn btn-danger btn-sm">Отклонить</button>
+                        </form>
+
+                    {% else %}
+                        <span class="text-muted">Нет действий</span>
+                    {% endif %}
+                </td>
+
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+
+    <!-- ▼▼▼ ВОТ ЭТА СЕКЦИЯ ВЫШЕ О КОТОРОЙ ТЫ ГОВОРИЛ ▼▼▼ -->
+
+    <h2 class="mt-5 mb-3">Возврат книг</h2>
+
+    <table class="table table-striped table-bordered align-middle">
+        <thead class="table-primary">
+            <tr>
+                <th>ID</th>
+                <th>Книга</th>
+                <th>Пользователь</th>
+                <th>Дата начала</th>
+                <th>Дата окончания</th>
+                <th style="width:160px;">Действия</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for b in approved_bookings %}
+            <tr>
+                <td>{{ b.id }}</td>
+                <td>{{ b.book.title }}</td>
+                <td>{{ b.user.first_name }}</td>
+                <td>{{ b.start_date }}</td>
+                <td>{{ b.end_date }}</td>
+
+                <td>
+                    <form method="POST" action="{{ url_for('booking_return', booking_id=b.id) }}">
+                        <button class="btn btn-primary btn-sm">Вернуть книгу</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+{% endblock %}
